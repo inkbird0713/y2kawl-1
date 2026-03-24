@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>★AWL 570 Cyber Revision★</title>
+    <style>
+        /* Y2K Retro Futurisim Theme */
+        :root {
+            --primary: #00ff41; /* 매트릭스 그린 */
+            --secondary: #ff00ff; /* 네온 핑크 */
+            --bg: #000080; /* 윈도우 98 블루 */
+            --panel: #c0c0c0; /* 클래식 회색 OS */
+            --text: #000;
+            --shadow-bright: #ffffff;
+            --shadow-dark: #808080;
+        }
+
+        @font-face {
+            font-family: 'DungGeunMo';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+        }
+
+        body { 
+            font-family: 'DungGeunMo', 'Courier New', monospace; 
+            background-color: #222;
+            background-image: radial-gradient(var(--bg) 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+            color: var(--text); 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        /* 윈도우 창 스타일 */
+        .container { 
+            width: 100%; 
+            max-width: 600px; 
+            background: var(--panel); 
+            border-top: 3px solid var(--shadow-bright);
+            border-left: 3px solid var(--shadow-bright);
+            border-right: 3px solid #000;
+            border-bottom: 3px solid #000;
+            padding: 4px;
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.5);
+        }
+
+        .win-title {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: white;
+            padding: 5px 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .inner-content { padding: 20px; border: 2px inset var(--shadow-bright); background: #fff; }
+
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 2px dashed #000; padding-bottom: 15px; }
+        
+        /* 게이지 스타일 */
+        .gauge-container { 
+            background: #eee; 
+            height: 25px; 
+            border: 2px inset #fff; 
+            margin-top: 10px; 
+            position: relative;
+        }
+        #total-gauge { 
+            height: 100%; 
+            background: repeating-linear-gradient(90deg, var(--primary), var(--primary) 10px, #00cc33 10px, #00cc33 20px);
+            width: 0%; 
+            transition: 0.5s; 
+        }
+
+        /* 그리드 및 원형 */
+        .day-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 10px; 
+            margin-top: 20px; 
+            max-height: 400px; 
+            overflow-y: scroll; 
+            padding: 10px; 
+            background: #e0e0e0;
+            border: 2px inset #fff;
+        }
+        
+        .day-circle { 
+            aspect-ratio: 1; border-radius: 5px; /* 원형보다 사각형 느낌이 Y2K에 적합 */
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 0.9rem; font-weight: bold; cursor: pointer;
+            border-top: 2px solid var(--shadow-bright);
+            border-left: 2px solid var(--shadow-bright);
+            border-right: 2px solid #000;
+            border-bottom: 2px solid #000;
+        }
+        .day-circle:active { border: 2px inset #000; transform: translate(1px, 1px); }
+
+        /* 레벨별 색상 (네온 테크노 컬러) */
+        .lv-0 { background: #d0d0d0; color: #888; }
+        .lv-1 { background: #ffff00; color: #000; }
+        .lv-2 { background: #00ffff; color: #000; }
+        .lv-3 { background: #ff00ff; color: #fff; }
+        .lv-4 { background: #ff6600; color: #fff; }
+        .lv-5 { background: var(--primary); color: #000; animation: blink 1s infinite; }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        .hidden { display: none !important; }
+        
+        /* 퀴즈 화면 */
+        .word-display { 
+            font-size: 2.5rem; 
+            font-weight: bold; 
+            color: #0000ff; 
+            text-shadow: 2px 2px #ccc;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+        .word-hidden { color: #fff; background: #000; text-decoration: none; }
+        
+        /* 버튼 스타일 (Win98 Bevel) */
+        .btn { 
+            padding: 10px; 
+            border-top: 2px solid #fff;
+            border-left: 2px solid #fff;
+            border-right: 2px solid #000;
+            border-bottom: 2px solid #000;
+            background: var(--panel); 
+            cursor: pointer; 
+            font-family: 'DungGeunMo';
+            font-size: 1rem;
+        }
+        .btn:hover { background: #e0e0e0; }
+        .btn:active { border: 2px inset #000; padding: 11px 9px 9px 11px; }
+        
+        input[type="text"] { 
+            width: 100%; padding: 10px; font-size: 1.2rem; 
+            border: 2px inset #fff; background: #fff; 
+            font-family: 'DungGeunMo'; text-align: center; box-sizing: border-box;
+        }
+        
+        .back-btn { background: #808080; color: white; border: 1px solid #000; padding: 2px 5px; cursor: pointer; font-size: 0.7rem; }
+        #feedback { margin-top:20px; font-size: 1.2rem; text-shadow: 1px 1px #fff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="win-title">
+        <span>★ AWL_570_V1.EXE ★</span>
+        <span>[?] [_] [X]</span>
+    </div>
+
+    <div class="inner-content">
+        <div id="main-dashboard">
+            <div class="header">
+                <h2 style="margin:0; color:var(--bg)">REVISION MASTER 2000</h2>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-top:15px; font-weight:bold;">
+                    <span>LOADING PROGRESS...</span>
+                    <span id="gauge-percent">0%</span>
+                </div>
+                <div class="gauge-container"><div id="total-gauge"></div></div>
+            </div>
+            <div class="day-grid" id="day-grid"></div>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="quiz-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <button class="back-btn" onclick="goHome()">◀ BACK</button>
+                <span id="current-day-title" style="font-weight: bold; color:var(--bg)">Day 1</span>
+                <span id="quiz-progress" style="font-size: 0.8rem; color: #ff0000;">1/10</span>
+            </div>
+            
+            <div style="border:1px solid #000; height:10px; margin-bottom:20px; background:#fff">
+                <div id="step-fill" style="height:100%; background:var(--secondary); width:0%;"></div>
+            </div>
+
+            <div id="step-tag" style="background: #000; color: var(--primary); display: inline-block; padding: 2px 8px; font-size:0.7rem; margin-bottom:10px;"></div>
+            
+            <div class="word-box" style="text-align:center; padding: 20px 0;">
+                <div id="display-area" class="word-display"></div>
+                <div id="hint-area" style="color:#666; font-size:0.9rem; border-top:1px double #000; padding-top:10px;"></div>
+            </div>
+
+            <div id="mode-pos" class="options-grid hidden" style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+                <button class="btn" onclick="checkPos('noun')">NOUN</button>
+                <button class="btn" onclick="checkPos('verb')">VERB</button>
+                <button class="btn" onclick="checkPos('adj')">ADJ</button>
+                <button class="btn" onclick="checkPos('adv')">ADV</button>
+            </div>
+
+            <div id="mode-spell" class="hidden">
+                <input type="text" id="spell-input" placeholder="INPUT SPELL..." autocomplete="off">
+                <button class="btn" style="width:100%; margin-top:10px; background:var(--bg); color:white;" onclick="checkSpell()">ENTER ▶</button>
+            </div>
+
+            <div id="mode-mean" class="options-grid hidden">
+                <div id="mean-options" style="display:grid; gap:5px;"></div>
+            </div>
+            <div id="feedback" style="text-align:center; font-weight:bold;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // [기존 JavaScript 로직 시작 - 수정 금지]
+    const awlFullList = [
+      {word: 'analyse', pos: 'verb', mean: '분석하다'}, {word: 'approach', pos: 'noun', mean: '접근법'}, {word: 'area', pos: 'noun', mean: '영역'}, {word: 'assess', pos: 'verb', mean: '평가하다'}, {word: 'assume', pos: 'verb', mean: '가정하다'}, {word: 'authority', pos: 'noun', mean: '권위'}, {word: 'available', pos: 'adj', mean: '이용 가능한'}, {word: 'benefit', pos: 'noun', mean: '혜택'}, {word: 'concept', pos: 'noun', mean: '개념'}, {word: 'consist', pos: 'verb', mean: '구성되다'},
+      {word: 'constitute', pos: 'verb', mean: '구성하다'}, {word: 'context', pos: 'noun', mean: '맥락'}, {word: 'contract', pos: 'noun', mean: '계약'}, {word: 'create', pos: 'verb', mean: '창조하다'}, {word: 'data', pos: 'noun', mean: '자료'}, {word: 'define', pos: 'verb', mean: '정의하다'}, {word: 'derive', pos: 'verb', mean: '유래하다'}, {word: 'distribute', pos: 'verb', mean: '배포하다'}, {word: 'economy', pos: 'noun', mean: '경제'}, {word: 'environment', pos: 'noun', mean: '환경'},
+      {word: 'establish', pos: 'verb', mean: '설립하다'}, {word: 'estimate', pos: 'verb', mean: '추정하다'}, {word: 'evident', pos: 'adj', mean: '분명한'}, {word: 'export', pos: 'verb', mean: '수출하다'}, {word: 'factor', pos: 'noun', mean: '요인'}, {word: 'finance', pos: 'noun', mean: '재정'}, {word: 'formula', pos: 'noun', mean: '공식'}, {word: 'function', pos: 'noun', mean: '기능'}, {word: 'identify', pos: 'verb', mean: '확인하다'}, {word: 'income', pos: 'noun', mean: '수입'},
+      {word: 'indicate', pos: 'verb', mean: '나타내다'}, {word: 'individual', pos: 'noun', mean: '개인'}, {word: 'interpret', pos: 'verb', mean: '해석하다'}, {word: 'involve', pos: 'verb', mean: '관련시키다'}, {word: 'issue', pos: 'noun', mean: '쟁점'}, {word: 'labour', pos: 'noun', mean: '노동'}, {word: 'legal', pos: 'adj', mean: '법률의'}, {word: 'legislate', pos: 'verb', mean: '법률을 제정하다'}, {word: 'major', pos: 'adj', mean: '주요한'}, {word: 'method', pos: 'noun', mean: '방법'},
+      {word: 'occur', pos: 'verb', mean: '발생하다'}, {word: 'percent', pos: 'noun', mean: '백분율'}, {word: 'period', pos: 'noun', mean: '기간'}, {word: 'policy', pos: 'noun', mean: '정책'}, {word: 'principle', pos: 'noun', mean: '원칙'}, {word: 'proceed', pos: 'verb', mean: '진행하다'}, {word: 'process', pos: 'noun', mean: '과정'}, {word: 'require', pos: 'verb', mean: '요구하다'}, {word: 'research', pos: 'noun', mean: '연구'}, {word: 'respond', pos: 'verb', mean: '응답하다'},
+      {word: 'role', pos: 'noun', mean: '역할'}, {word: 'section', pos: 'noun', mean: '부분'}, {word: 'sector', pos: 'noun', mean: '부문'}, {word: 'significant', pos: 'adj', mean: '중요한'}, {word: 'similar', pos: 'adj', mean: '유사한'}, {word: 'source', pos: 'noun', mean: '출처'}, {word: 'specific', pos: 'adj', mean: '특정한'}, {word: 'structure', pos: 'noun', mean: '구조'}, {word: 'theory', pos: 'noun', mean: '이론'}, {word: 'vary', pos: 'verb', mean: '다르다'},
+      {word: 'achieve', pos: 'verb', mean: '성취하다'}, {word: 'acquire', pos: 'verb', mean: '습득하다'}, {word: 'administrate', pos: 'verb', mean: '관리하다'}, {word: 'affect', pos: 'verb', mean: '영향을 미치다'}, {word: 'appropriate', pos: 'adj', mean: '적절한'}, {word: 'aspect', pos: 'noun', mean: '측면'}, {word: 'assist', pos: 'verb', mean: '돕다'}, {word: 'category', pos: 'noun', mean: '범주'}, {word: 'chapter', pos: 'noun', mean: '장(책의)'}, {word: 'commission', pos: 'noun', mean: '위원회'},
+      {word: 'community', pos: 'noun', mean: '공동체'}, {word: 'complex', pos: 'adj', mean: '복잡한'}, {word: 'compute', pos: 'verb', mean: '계산하다'}, {word: 'conclude', pos: 'verb', mean: '결론짓다'}, {word: 'conduct', pos: 'verb', mean: '수행하다'}, {word: 'consequence', pos: 'noun', mean: '결과'}, {word: 'construct', pos: 'verb', mean: '건설하다'}, {word: 'consume', pos: 'verb', mean: '소비하다'}, {word: 'credit', pos: 'noun', mean: '신용'}, {word: 'culture', pos: 'noun', mean: '문화'},
+      {word: 'design', pos: 'verb', mean: '설계하다'}, {word: 'distinct', pos: 'adj', mean: '별개의'}, {word: 'element', pos: 'noun', mean: '요소'}, {word: 'equate', pos: 'verb', mean: '동일시하다'}, {word: 'evaluate', pos: 'verb', mean: '평가하다'}, {word: 'feature', pos: 'noun', mean: '특징'}, {word: 'final', pos: 'adj', mean: '최종적인'}, {word: 'focus', pos: 'verb', mean: '집중하다'}, {word: 'impact', pos: 'noun', mean: '영향/충격'}, {word: 'injure', pos: 'verb', mean: '부상을 입히다'},
+      {word: 'institute', pos: 'noun', mean: '기관'}, {word: 'invest', pos: 'verb', mean: '투자하다'}, {word: 'item', pos: 'noun', mean: '항목'}, {word: 'journal', pos: 'noun', mean: '학술지'}, {word: 'maintain', pos: 'verb', mean: '유지하다'}, {word: 'normal', pos: 'adj', mean: '보통의'}, {word: 'obtain', pos: 'verb', mean: '얻다'}, {word: 'participate', pos: 'verb', mean: '참여하다'}, {word: 'perceive', pos: 'verb', mean: '인지하다'}, {word: 'positive', pos: 'adj', mean: '긍정적인'},
+      {word: 'potential', pos: 'adj', mean: '잠재적인'}, {word: 'previous', pos: 'adj', mean: '이전의'}, {word: 'primary', pos: 'adj', mean: '주요한'}, {word: 'purchase', pos: 'verb', mean: '구매하다'}, {word: 'range', pos: 'noun', mean: '범위'}, {word: 'region', pos: 'noun', mean: '지역'}, {word: 'regulate', pos: 'verb', mean: '규제하다'}, {word: 'relevant', pos: 'adj', mean: '관련된'}, {word: 'reside', pos: 'verb', mean: '거주하다'}, {word: 'resource', pos: 'noun', mean: '자원'},
+      {word: 'restrict', pos: 'verb', mean: '제한하다'}, {word: 'secure', pos: 'verb', mean: '확보하다'}, {word: 'seek', pos: 'verb', mean: '찾다'}, {word: 'select', pos: 'verb', mean: '선택하다'}, {word: 'site', pos: 'noun', mean: '현장/장소'}, {word: 'strategy', pos: 'noun', mean: '전략'}, {word: 'survey', pos: 'noun', mean: '조사'}, {word: 'text', pos: 'noun', mean: '본문'}, {word: 'tradition', pos: 'noun', mean: '전통'}, {word: 'transfer', pos: 'verb', mean: '옮기다'},
+      {word: 'alternative', pos: 'adj', mean: '대안의'}, {word: 'circumstance', pos: 'noun', mean: '상황'}, {word: 'comment', pos: 'noun', mean: '의견'}, {word: 'compensate', pos: 'verb', mean: '보상하다'}, {word: 'component', pos: 'noun', mean: '구성요소'}, {word: 'consent', pos: 'noun', mean: '동의'}, {word: 'considerable', pos: 'adj', mean: '상당한'}, {word: 'constant', pos: 'adj', mean: '끊임없는'}, {word: 'constrain', pos: 'verb', mean: '제한하다'}, {word: 'contribute', pos: 'verb', mean: '기여하다'},
+      {word: 'convene', pos: 'verb', mean: '소집하다'}, {word: 'coordinate', pos: 'verb', mean: '조정하다'}, {word: 'core', pos: 'noun', mean: '핵심'}, {word: 'corporate', pos: 'adj', mean: '기업의'}, {word: 'correspond', pos: 'verb', mean: '일치하다'}, {word: 'criteria', pos: 'noun', mean: '기준'}, {word: 'deduce', pos: 'verb', mean: '추론하다'}, {word: 'demonstrate', pos: 'verb', mean: '입증하다'}, {word: 'document', pos: 'noun', mean: '문서'}, {word: 'dominate', pos: 'verb', mean: '지배하다'},
+      {word: 'emphasis', pos: 'noun', mean: '강조'}, {word: 'ensure', pos: 'verb', mean: '보장하다'}, {word: 'exclude', pos: 'verb', mean: '제외하다'}, {word: 'framework', pos: 'noun', mean: '체계'}, {word: 'fund', pos: 'noun', mean: '자금'}, {word: 'illustrate', pos: 'verb', mean: '설명하다'}, {word: 'immigrate', pos: 'verb', mean: '이주하다'}, {word: 'imply', pos: 'verb', mean: '암시하다'}, {word: 'initial', pos: 'adj', mean: '처음의'}, {word: 'instance', pos: 'noun', mean: '사례'},
+      {word: 'interact', pos: 'verb', mean: '상호작용하다'}, {word: 'justify', pos: 'verb', mean: '정당화하다'}, {word: 'layer', pos: 'noun', mean: '층'}, {word: 'link', pos: 'noun', mean: '연결'}, {word: 'locate', pos: 'verb', mean: '위치시키다'}, {word: 'maximise', pos: 'verb', mean: '극대화하다'}, {word: 'minor', pos: 'adj', mean: '소수의/중요하지 않은'}, {word: 'negate', pos: 'verb', mean: '무효화하다'}, {word: 'outcome', pos: 'noun', mean: '결과'}, {word: 'partner', pos: 'noun', mean: '동반자'},
+      {word: 'philosophy', pos: 'noun', mean: '철학'}, {word: 'physical', pos: 'adj', mean: '물리적인'}, {word: 'proportion', pos: 'noun', mean: '비율'}, {word: 'publish', pos: 'verb', mean: '출판하다'}, {word: 'react', pos: 'verb', mean: '반응하다'}, {word: 'register', pos: 'verb', mean: '등록하다'}, {word: 'rely', pos: 'verb', mean: '의지하다'}, {word: 'remove', pos: 'verb', mean: '제거하다'}, {word: 'scheme', pos: 'noun', mean: '계획'}, {word: 'sequence', pos: 'noun', mean: '순서'},
+      {word: 'sex', pos: 'noun', mean: '성별'}, {word: 'shift', pos: 'verb', mean: '이동하다'}, {word: 'specify', pos: 'verb', mean: '명시하다'}, {word: 'sufficient', pos: 'adj', mean: '충분한'}, {word: 'task', pos: 'noun', mean: '과업'}, {word: 'technical', pos: 'adj', mean: '기술적인'}, {word: 'technique', pos: 'noun', mean: '기법'}, {word: 'technology', pos: 'noun', mean: '기술'}, {word: 'valid', pos: 'adj', mean: '유효한'}, {word: 'volume', pos: 'noun', mean: '용량/서적'},
+      {word: 'access', pos: 'noun', mean: '접근'}, {word: 'adequate', pos: 'adj', mean: '적절한'}, {word: 'annual', pos: 'adj', mean: '연례의'}, {word: 'apparent', pos: 'adj', mean: '명백한'}, {word: 'approximate', pos: 'adj', mean: '대략적인'}, {word: 'attitude', pos: 'noun', mean: '태도'}, {word: 'attribute', pos: 'verb', mean: '~의 탓으로 돌리다'}, {word: 'civil', pos: 'adj', mean: '시민의'}, {word: 'code', pos: 'noun', mean: '부호/규범'}, {word: 'commit', pos: 'verb', mean: '전념하다'},
+      {word: 'communicate', pos: 'verb', mean: '의사소통하다'}, {word: 'concentrate', pos: 'verb', mean: '집중하다'}, {word: 'confer', pos: 'verb', mean: '상의하다'}, {word: 'contrast', pos: 'noun', mean: '대조'}, {word: 'cycle', pos: 'noun', mean: '순환'}, {word: 'debate', pos: 'noun', mean: '토론'}, {word: 'despite', pos: 'prep', mean: '~에도 불구하고'}, {word: 'dimension', pos: 'noun', mean: '차원'}, {word: 'domestic', pos: 'adj', mean: '국내의'}, {word: 'emerge', pos: 'verb', mean: '나타나다'},
+      {word: 'error', pos: 'noun', mean: '오류'}, {word: 'ethnic', pos: 'adj', mean: '민족의'}, {word: 'goal', pos: 'noun', mean: '목표'}, {word: 'grant', pos: 'verb', mean: '승인하다'}, {word: 'hence', pos: 'adv', mean: '따라서'}, {word: 'hypothesis', pos: 'noun', mean: '가설'}, {word: 'implement', pos: 'verb', mean: '시행하다'}, {word: 'implicate', pos: 'verb', mean: '연루시키다'}, {word: 'impose', pos: 'verb', mean: '부과하다'}, {word: 'integrate', pos: 'verb', mean: '통합하다'},
+      {word: 'internal', pos: 'adj', mean: '내부의'}, {word: 'investigate', pos: 'verb', mean: '조사하다'}, {word: 'job', pos: 'noun', mean: '직업'}, {word: 'label', pos: 'noun', mean: '표지'}, {word: 'mechanism', pos: 'noun', mean: '기제'}, {word: 'obvious', pos: 'adj', mean: '분명한'}, {word: 'occupy', pos: 'verb', mean: '점유하다'}, {word: 'option', pos: 'noun', mean: '선택권'}, {word: 'output', pos: 'noun', mean: '산출'}, {word: 'overall', pos: 'adj', mean: '전반적인'},
+      {word: 'parallel', pos: 'adj', mean: '평행의'}, {word: 'parameter', pos: 'noun', mean: '매개변수'}, {word: 'phase', pos: 'noun', mean: '단계'}, {word: 'predict', pos: 'verb', mean: '예측하다'}, {word: 'principal', pos: 'adj', mean: '주요한'}, {word: 'prior', pos: 'adj', mean: '사전의'}, {word: 'professional', pos: 'adj', mean: '전문적인'}, {word: 'project', pos: 'noun', mean: '과제/투사'}, {word: 'promote', pos: 'verb', mean: '홍보/승진시키다'}, {word: 'regime', pos: 'noun', mean: '정권'},
+      {word: 'resolve', pos: 'verb', mean: '해결하다'}, {word: 'retain', pos: 'verb', mean: '유지하다'}, {word: 'series', pos: 'noun', mean: '연속'}, {word: 'statistic', pos: 'noun', mean: '통계'}, {word: 'status', pos: 'noun', mean: '지위'}, {word: 'stress', pos: 'noun', mean: '스트레스/강조'}, {word: 'subsequent', pos: 'adj', mean: '차후의'}, {word: 'sum', pos: 'noun', mean: '합계'}, {word: 'summary', pos: 'noun', mean: '요약'}, {word: 'undertake', pos: 'verb', mean: '수행하다'},
+      {word: 'academy', pos: 'noun', mean: '학술원'}, {word: 'adjust', pos: 'verb', mean: '조정하다'}, {word: 'alter', pos: 'verb', mean: '변경하다'}, {word: 'amend', pos: 'verb', mean: '개정하다'}, {word: 'aware', pos: 'adj', mean: '알고 있는'}, {word: 'capacity', pos: 'noun', mean: '용량/능력'}, {word: 'challenge', pos: 'noun', mean: '도전'}, {word: 'clause', pos: 'noun', mean: '조항'}, {word: 'compound', pos: 'noun', mean: '화합물'}, {word: 'conflict', pos: 'noun', mean: '갈등'},
+      {word: 'consult', pos: 'verb', mean: '상담하다'}, {word: 'contact', pos: 'noun', mean: '접촉'}, {word: 'decline', pos: 'verb', mean: '감소하다'}, {word: 'discrete', pos: 'adj', mean: '별개의'}, {word: 'draft', pos: 'noun', mean: '초안'}, {word: 'enable', pos: 'verb', mean: '가능하게 하다'}, {word: 'energy', pos: 'noun', mean: '에너지'}, {word: 'enforce', pos: 'verb', mean: '집집행하다'}, {word: 'entity', pos: 'noun', mean: '독립체'}, {word: 'equivalent', pos: 'adj', mean: '동등한'},
+      {word: 'evolve', pos: 'verb', mean: '진화하다'}, {word: 'expand', pos: 'verb', mean: '확장하다'}, {word: 'expose', pos: 'verb', mean: '노출하다'}, {word: 'external', pos: 'adj', mean: '외부의'}, {word: 'facilitate', pos: 'verb', mean: '용이하게 하다'}, {word: 'fundamental', pos: 'adj', mean: '근본적인'}, {word: 'generate', pos: 'verb', mean: '생성하다'}, {word: 'image', pos: 'noun', mean: '이미지'}, {word: 'liberal', pos: 'adj', mean: '자유주의의'}, {word: 'licence', pos: 'noun', mean: '면허'},
+      {word: 'logic', pos: 'noun', mean: '논리'}, {word: 'margin', pos: 'noun', mean: '여백/차이'}, {word: 'medical', pos: 'adj', mean: '의료의'}, {word: 'mental', pos: 'adj', mean: '정신의'}, {word: 'modify', pos: 'verb', mean: '수정하다'}, {word: 'monitor', pos: 'verb', mean: '감시하다'}, {word: 'network', pos: 'noun', mean: '망'}, {word: 'notion', pos: 'noun', mean: '개념'}, {word: 'objective', pos: 'noun', mean: '목표/객관적인'}, {word: 'orient', pos: 'verb', mean: '지향하다'},
+      {word: 'perspective', pos: 'noun', mean: '관점'}, {word: 'precise', pos: 'adj', mean: '정확한'}, {word: 'prime', pos: 'adj', mean: '주요한'}, {word: 'psychology', pos: 'noun', mean: '심리학'}, {word: 'pursue', pos: 'verb', mean: '추구하다'}, {word: 'ratio', pos: 'noun', mean: '비율'}, {word: 'reject', pos: 'verb', mean: '거절하다'}, {word: 'revenue', pos: 'noun', mean: '수익'}, {word: 'stable', pos: 'adj', mean: '안정적인'}, {word: 'style', pos: 'noun', mean: '양식'},
+      {word: 'substitute', pos: 'verb', mean: '대체하다'}, {word: 'sustain', pos: 'verb', mean: '유지하다'}, {word: 'symbol', pos: 'noun', mean: '상징'}, {word: 'target', pos: 'noun', mean: '목표'}, {word: 'transit', pos: 'noun', mean: '통과/운송'}, {word: 'trend', pos: 'noun', mean: '추세'}, {word: 'version', pos: 'noun', mean: '판'}, {word: 'welfare', pos: 'noun', mean: '복지'}, {word: 'whereas', pos: 'conj', mean: '~인 반면에'},
+      {word: 'abstract', pos: 'adj', mean: '추상적인'}, {word: 'accurate', pos: 'adj', mean: '정확한'}, {word: 'acknowledge', pos: 'verb', mean: '인정하다'}, {word: 'aggregate', pos: 'noun', mean: '합계'}, {word: 'allocate', pos: 'verb', mean: '할당하다'}, {word: 'assign', pos: 'verb', mean: '배정하다'}, {word: 'attach', pos: 'verb', mean: '첨부하다'}, {word: 'author', pos: 'noun', mean: '저자'}, {word: 'bond', pos: 'noun', mean: '결속'}, {word: 'brief', pos: 'adj', mean: '간결한'},
+      {word: 'capable', pos: 'adj', mean: '능력 있는'}, {word: 'cite', pos: 'verb', mean: '인용하다'}, {word: 'cooperate', pos: 'verb', mean: '협력하다'}, {word: 'discriminate', pos: 'verb', mean: '차별하다'}, {word: 'display', pos: 'verb', mean: '전시하다'}, {word: 'diverse', pos: 'adj', mean: '다양한'}, {word: 'domain', pos: 'noun', mean: '영역'}, {word: 'edit', pos: 'verb', mean: '편집하다'}, {word: 'enhance', pos: 'verb', mean: '향상시키다'}, {word: 'estate', pos: 'noun', mean: '사유지/재산'},
+      {word: 'exceed', pos: 'verb', mean: '초과하다'}, {word: 'expert', pos: 'noun', mean: '전문가'}, {word: 'explicit', pos: 'adj', mean: '명시적인'}, {word: 'federal', pos: 'adj', mean: '연방의'}, {word: 'fee', pos: 'noun', mean: '요금'}, {word: 'flexible', pos: 'adj', mean: '유연한'}, {word: 'furthermore', pos: 'adv', mean: '뿐만 아니라'}, {word: 'gender', pos: 'noun', mean: '성별'}, {word: 'ignorant', pos: 'adj', mean: '무지한'}, {word: 'incentive', pos: 'noun', mean: '장려책'},
+      {word: 'incidence', pos: 'noun', mean: '발생률'}, {word: 'incorporate', pos: 'verb', mean: '통합하다'}, {word: 'index', pos: 'noun', mean: '지수'}, {word: 'inhibit', pos: 'verb', mean: '억제하다'}, {word: 'initiate', pos: 'verb', mean: '시작하다'}, {word: 'input', pos: 'noun', mean: '입력'}, {word: 'instruct', pos: 'verb', mean: '지시하다'}, {word: 'intelligent', pos: 'adj', mean: '지능적인'}, {word: 'interval', pos: 'noun', mean: '간격'}, {word: 'lecture', pos: 'noun', mean: '강의'},
+      {word: 'migrate', pos: 'verb', mean: '이주하다'}, {word: 'minimum', pos: 'adj', mean: '최소한의'}, {word: 'ministry', pos: 'noun', mean: '부처'}, {word: 'motive', pos: 'noun', mean: '동기'}, {word: 'neutral', pos: 'adj', mean: '중립적인'}, {word: 'nevertheless', pos: 'adv', mean: '그럼에도 불구하고'}, {word: 'overseas', pos: 'adv', mean: '해외로'}, {word: 'precede', pos: 'verb', mean: '앞서다'}, {word: 'presume', pos: 'verb', mean: '추정하다'}, {word: 'rational', pos: 'adj', mean: '이성적인'},
+      {word: 'recover', pos: 'verb', mean: '회복하다'}, {word: 'reveal', pos: 'verb', mean: '드러내다'}, {word: 'scope', pos: 'noun', mean: '범위'}, {word: 'subsidy', pos: 'noun', mean: '보조금'}, {word: 'tape', pos: 'noun', mean: '테이프'}, {word: 'trace', pos: 'verb', mean: '추적하다'}, {word: 'transform', pos: 'verb', mean: '변형하다'}, {word: 'transport', pos: 'verb', mean: '운송하다'}, {word: 'underlie', pos: 'verb', mean: '~의 기저를 이루다'}, {word: 'utilise', pos: 'verb', mean: '활용하다'},
+      {word: 'adapt', pos: 'verb', mean: '적응하다'}, {word: 'adult', pos: 'noun', mean: '성인'}, {word: 'advocate', pos: 'verb', mean: '옹호하다'}, {word: 'aid', pos: 'noun', mean: '원조'}, {word: 'channel', pos: 'noun', mean: '경로'}, {word: 'chemical', pos: 'adj', mean: '화학의'}, {word: 'classic', pos: 'adj', mean: '전형적인'}, {word: 'comprehensive', pos: 'adj', mean: '포괄적인'}, {word: 'comprise', pos: 'verb', mean: '구성되다'}, {word: 'confirm', pos: 'verb', mean: '확인하다'},
+      {word: 'contrary', pos: 'adj', mean: '반대의'}, {word: 'convert', pos: 'verb', mean: '전환하다'}, {word: 'couple', pos: 'noun', mean: '한 쌍'}, {word: 'decade', pos: 'noun', mean: '10년'}, {word: 'definite', pos: 'adj', mean: '확실한'}, {word: 'deny', pos: 'verb', mean: '부인하다'}, {word: 'differentiate', pos: 'verb', mean: '차별화하다'}, {word: 'dispose', pos: 'verb', mean: '처분하다'}, {word: 'dynamic', pos: 'adj', mean: '역동적인'}, {word: 'eliminate', pos: 'verb', mean: '제거하다'},
+      {word: 'empirical', pos: 'adj', mean: '실증적인'}, {word: 'equip', pos: 'verb', mean: '장비를 갖추다'}, {word: 'extract', pos: 'verb', mean: '추출하다'}, {word: 'file', pos: 'noun', mean: '파일'}, {word: 'finite', pos: 'adj', mean: '한정된'}, {word: 'foundation', pos: 'noun', mean: '기초'}, {word: 'globe', pos: 'noun', mean: '지구'}, {word: 'grade', pos: 'noun', mean: '등급'}, {word: 'guarantee', pos: 'verb', mean: '보장하다'}, {word: 'hierarchy', pos: 'noun', mean: '계급제'},
+      {word: 'identical', pos: 'adj', mean: '동일한'}, {word: 'ideology', pos: 'noun', mean: '이데올로기'}, {word: 'infer', pos: 'verb', mean: '추론하다'}, {word: 'innovate', pos: 'verb', mean: '혁신하다'}, {word: 'insert', pos: 'verb', mean: '삽입하다'}, {word: 'intervene', pos: 'verb', mean: '개입하다'}, {word: 'isolate', pos: 'verb', mean: '격리하다'}, {word: 'media', pos: 'noun', mean: '매체'}, {word: 'mode', pos: 'noun', mean: '방식'}, {word: 'paradigm', pos: 'noun', mean: '패러다임'},
+      {word: 'phenomenon', pos: 'noun', mean: '현상'}, {word: 'priority', pos: 'noun', mean: '우선순위'}, {word: 'prohibit', pos: 'verb', mean: '금지하다'}, {word: 'publication', pos: 'noun', mean: '출판물'}, {word: 'quote', pos: 'verb', mean: '인용하다'}, {word: 'release', pos: 'verb', mean: '해방하다'}, {word: 'reverse', pos: 'verb', mean: '뒤집다'}, {word: 'simulate', pos: 'verb', mean: '모의 실험하다'}, {word: 'sole', pos: 'adj', mean: '유일한'}, {word: 'somewhat', pos: 'adv', mean: '다소'},
+      {word: 'submit', pos: 'verb', mean: '제출하다'}, {word: 'successor', pos: 'noun', mean: '후계자'}, {word: 'survive', pos: 'verb', mean: '생존하다'}, {word: 'thesis', pos: 'noun', mean: '논제'}, {word: 'topic', pos: 'noun', mean: '주제'}, {word: 'transmit', pos: 'verb', mean: '전송하다'}, {word: 'ultimate', pos: 'adj', mean: '최종적인'}, {word: 'unique', pos: 'adj', mean: '독특한'}, {word: 'visible', pos: 'adj', mean: '가시적인'}, {word: 'voluntary', pos: 'adj', mean: '자발적인'},
+      {word: 'abandon', pos: 'verb', mean: '버리다'}, {word: 'accompany', pos: 'verb', mean: '동반하다'}, {word: 'accumulate', pos: 'verb', mean: '축적하다'}, {word: 'ambiguous', pos: 'adj', mean: '모호한'}, {word: 'append', pos: 'verb', mean: '덧붙이다'}, {word: 'appreciate', pos: 'verb', mean: '감상하다/고마워하다'}, {word: 'arbitrary', pos: 'adj', mean: '임의적인'}, {word: 'automate', pos: 'verb', mean: '자동화하다'}, {word: 'bias', pos: 'noun', mean: '편견'}, {word: 'chart', pos: 'noun', mean: '도표'},
+      {word: 'clarify', pos: 'verb', mean: '명확하게 하다'}, {word: 'commodity', pos: 'noun', mean: '상품'}, {word: 'complement', pos: 'verb', mean: '보완하다'}, {word: 'conform', pos: 'verb', mean: '순응하다'}, {word: 'contemporary', pos: 'adj', mean: '현대의'}, {word: 'contradict', pos: 'verb', mean: '모순되다'}, {word: 'crucial', pos: 'adj', mean: '결정적인'}, {word: 'currency', pos: 'noun', mean: '통화'}, {word: 'denote', pos: 'verb', mean: '나타내다'}, {word: 'detect', pos: 'verb', mean: '탐지하다'},
+      {word: 'deviate', pos: 'verb', mean: '벗어나다'}, {word: 'displace', pos: 'verb', mean: '대체하다'}, {word: 'drama', pos: 'noun', mean: '극'}, {word: 'eventual', pos: 'adj', mean: '궁극적인'}, {word: 'exhibit', pos: 'verb', mean: '전시하다'}, {word: 'exploit', pos: 'verb', mean: '착취하다/이용하다'}, {word: 'fluctuate', pos: 'verb', mean: '변동하다'}, {word: 'guideline', pos: 'noun', mean: '지침'}, {word: 'highlight', pos: 'verb', mean: '강조하다'}, {word: 'implicit', pos: 'adj', mean: '암시적인'},
+      {word: 'induce', pos: 'verb', mean: '유도하다'}, {word: 'inevitable', pos: 'adj', mean: '피할 수 없는'}, {word: 'infrastructure', pos: 'noun', mean: '사회 기반 시설'}, {word: 'inspect', pos: 'verb', mean: '점검하다'}, {word: 'intense', pos: 'adj', mean: '강렬한'}, {word: 'manipulate', pos: 'verb', mean: '조작하다'}, {word: 'minimise', pos: 'verb', mean: '최소화하다'}, {word: 'nuclear', pos: 'adj', mean: '핵의'}, {word: 'offset', pos: 'verb', mean: '상쇄하다'}, {word: 'paragraph', pos: 'noun', mean: '단락'},
+      {word: 'plus', pos: 'prep', mean: '~에 더하여'}, {word: 'practitioner', pos: 'noun', mean: '전문직 종사자'}, {word: 'predominant', pos: 'adj', mean: '우세한'}, {word: 'prospect', pos: 'noun', mean: '전망'}, {word: 'radical', pos: 'adj', mean: '급진적인'}, {word: 'random', pos: 'adj', mean: '무작위의'}, {word: 'reinforce', pos: 'verb', mean: '강화하다'}, {word: 'restore', pos: 'verb', mean: '복구하다'}, {word: 'revise', pos: 'verb', mean: '개정하다'}, {word: 'schedule', pos: 'noun', mean: '일정'},
+      {word: 'tense', pos: 'adj', mean: '긴장된'}, {word: 'terminate', pos: 'verb', mean: '종료하다'}, {word: 'theme', pos: 'noun', mean: '주제'}, {word: 'thereby', pos: 'adv', mean: '그로 인해'}, {word: 'uniform', pos: 'adj', mean: '균일한'}, {word: 'vehicle', pos: 'noun', mean: '탈것/수단'}, {word: 'via', pos: 'prep', mean: '~을 통하여'}, {word: 'virtual', pos: 'adj', mean: '가상의'}, {word: 'visual', pos: 'adj', mean: '시각의'}, {word: 'widespread', pos: 'adj', mean: '광범위한'},
+      {word: 'accommodate', pos: 'verb', mean: '수용하다'}, {word: 'analogy', pos: 'noun', mean: '비유'}, {word: 'anticipate', pos: 'verb', mean: '예상하다'}, {word: 'assure', pos: 'verb', mean: '확언하다'}, {word: 'attain', pos: 'verb', mean: '달성하다'}, {word: 'behalf', pos: 'noun', mean: '이익/대변'}, {word: 'bulk', pos: 'noun', mean: '대부분'}, {word: 'cease', pos: 'verb', mean: '중단하다'}, {word: 'coherent', pos: 'adj', mean: '일관성 있는'}, {word: 'coincide', pos: 'verb', mean: '일치하다'},
+      {word: 'commence', pos: 'verb', mean: '시작하다'}, {word: 'compatible', pos: 'adj', mean: '호환되는'}, {word: 'concurrent', pos: 'adj', mean: '동시의'}, {word: 'confine', pos: 'verb', mean: '제한하다'}, {word: 'controversy', pos: 'noun', mean: '논란'}, {word: 'converse', pos: 'adj', mean: '정반대의'}, {word: 'device', pos: 'noun', mean: '장치'}, {word: 'devote', pos: 'verb', mean: '헌신하다'}, {word: 'diminish', pos: 'verb', mean: '줄어들다'}, {word: 'distort', pos: 'verb', mean: '왜곡하다'},
+      {word: 'duration', pos: 'noun', mean: '지속 시간'}, {word: 'erode', pos: 'verb', mean: '침식되다'}, {word: 'ethic', pos: 'noun', mean: '윤리'}, {word: 'format', pos: 'noun', mean: '형식'}, {word: 'found', pos: 'verb', mean: '설립하다'}, {word: 'inherent', pos: 'adj', mean: '고유의'}, {word: 'insight', pos: 'noun', mean: '통찰력'}, {word: 'integral', pos: 'adj', mean: '필수적인'}, {word: 'intermediate', pos: 'adj', mean: '중급의'}, {word: 'manual', pos: 'adj', mean: '수동의'},
+      {word: 'mature', pos: 'adj', mean: '성숙한'}, {word: 'mediate', pos: 'verb', mean: '중재하다'}, {word: 'medium', pos: 'noun', mean: '수단'}, {word: 'military', pos: 'adj', mean: '군사의'}, {word: 'minimal', pos: 'adj', mean: '최소한의'}, {word: 'mutual', pos: 'adj', mean: '상호 간의'}, {word: 'norm', pos: 'noun', mean: '규범'}, {word: 'overlap', pos: 'verb', mean: '겹치다'}, {word: 'passive', pos: 'adj', mean: '수동적인'}, {word: 'portion', pos: 'noun', mean: '일부분'},
+      {word: 'preliminary', pos: 'adj', mean: '예비의'}, {word: 'protocol', pos: 'noun', mean: '규약'}, {word: 'qualitative', pos: 'adj', mean: '질적인'}, {word: 'refine', pos: 'verb', mean: '정제하다'}, {word: 'relax', pos: 'verb', mean: '완화하다'}, {word: 'restrain', pos: 'verb', mean: '억제하다'}, {word: 'revolution', pos: 'noun', mean: '혁명'}, {word: 'rigid', pos: 'adj', mean: '엄격한'}, {word: 'route', pos: 'noun', mean: '경로'}, {word: 'scenario', pos: 'noun', mean: '시나리오'},
+      {word: 'sphere', pos: 'noun', mean: '구/영역'}, {word: 'subordinate', pos: 'adj', mean: '종속된'}, {word: 'supplement', pos: 'noun', mean: '보충물'}, {word: 'suspend', pos: 'verb', mean: '매달다/중단하다'}, {word: 'team', pos: 'noun', mean: '팀'}, {word: 'temporary', pos: 'adj', mean: '일시적인'}, {word: 'trigger', pos: 'verb', mean: '유발하다'}, {word: 'unify', pos: 'verb', mean: '통합하다'}, {word: 'violate', pos: 'verb', mean: '위반하다'}, {word: 'vision', pos: 'noun', mean: '시야/비전'},
+      {word: 'adjacent', pos: 'adj', mean: '인접한'}, {word: 'albeit', pos: 'conj', mean: '비록 ~일지라도'}, {word: 'assemble', pos: 'verb', mean: '조립하다'}, {word: 'collapse', pos: 'verb', mean: '붕괴하다'}, {word: 'colleague', pos: 'noun', mean: '동료'}, {word: 'compile', pos: 'verb', mean: '편집하다'}, {word: 'conceive', pos: 'verb', mean: '상상하다'}, {word: 'convince', pos: 'verb', mean: '확신시키다'}, {word: 'depress', pos: 'verb', mean: '우울하게 하다'}, {word: 'encounter', pos: 'verb', mean: '마주치다'},
+      {word: 'enormous', pos: 'adj', mean: '거대한'}, {word: 'forthcoming', pos: 'adj', mean: '다가오는'}, {word: 'incline', pos: 'verb', mean: '내키게 하다'}, {word: 'integrity', pos: 'noun', mean: '성실/청렴'}, {word: 'intrinsic', pos: 'adj', mean: '본질적인'}, {word: 'invoke', pos: 'verb', mean: '기원하다/적용하다'}, {word: 'levy', pos: 'verb', mean: '징수하다'}, {word: 'likewise', pos: 'adv', mean: '마찬가지로'}, {word: 'nonetheless', pos: 'adv', mean: '그럼에도 불구하고'}, {word: 'notwithstanding', pos: 'prep', mean: '~에도 불구하고'},
+      {word: 'odd', pos: 'adj', mean: '이상한'}, {word: 'ongoing', pos: 'adj', mean: '진행 중인'}, {word: 'panel', pos: 'noun', mean: '판/패널'}, {word: 'persist', pos: 'verb', mean: '지속하다'}, {word: 'pose', pos: 'verb', mean: '제기하다'}, {word: 'reluctance', pos: 'noun', mean: '꺼림'}, {word: 'so-called', pos: 'adj', mean: '소위'}, {word: 'straightforward', pos: 'adj', mean: '간단한'}, {word: 'undergo', pos: 'verb', mean: '겪다'}, {word: 'whereby', pos: 'adv', mean: '그에 의해'}
+    ];
+
+    const days = [];
+    for(let i=0; i<awlFullList.length; i+=10) { 
+        days.push(awlFullList.slice(i, i+10)); 
+    }
+
+    const allMeanings = awlFullList.map(w => w.mean);
+    let stats = JSON.parse(localStorage.getItem('awlStatsFull')) || Array(days.length).fill(0);
+    let currentDayIdx = 0, currentWordIdx = 0, currentStep = 1;
+
+    function renderDashboard() {
+        const grid = document.getElementById('day-grid');
+        grid.innerHTML = '';
+        let completedDaysCount = 0;
+        stats.forEach((count, i) => {
+            const circle = document.createElement('div');
+            circle.className = `day-circle lv-${Math.min(count, 5)}`;
+            circle.innerText = i + 1;
+            circle.onclick = () => startDay(i);
+            grid.appendChild(circle);
+            if(count > 0) completedDaysCount++;
+        });
+        const progress = (completedDaysCount / days.length) * 100;
+        document.getElementById('total-gauge').style.width = progress + '%';
+        document.getElementById('gauge-percent').innerText = Math.floor(progress) + '%';
+        localStorage.setItem('awlStatsFull', JSON.stringify(stats));
+    }
+
+    function startDay(idx) {
+        currentDayIdx = idx; currentWordIdx = 0; currentStep = 1;
+        document.getElementById('main-dashboard').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        document.getElementById('current-day-title').innerText = `Day ${idx + 1}`;
+        loadQuiz();
+    }
+
+    function loadQuiz() {
+        const wordData = days[currentDayIdx][currentWordIdx];
+        document.getElementById('quiz-progress').innerText = `${currentWordIdx + 1}/10`;
+        document.getElementById('step-fill').style.width = `${(currentWordIdx/10)*100}%`;
+        document.getElementById('feedback').innerText = '';
+
+        document.getElementById('mode-pos').classList.add('hidden');
+        document.getElementById('mode-spell').classList.add('hidden');
+        document.getElementById('mode-mean').classList.add('hidden');
+
+        const displayArea = document.getElementById('display-area');
+        const hintArea = document.getElementById('hint-area');
+        const stepTag = document.getElementById('step-tag');
+
+        if(currentStep === 1) {
+            stepTag.innerText = "STEP 1: SELECT POS";
+            displayArea.innerText = wordData.word;
+            displayArea.classList.remove('word-hidden');
+            hintArea.innerText = "품사를 선택하세요";
+            document.getElementById('mode-pos').classList.remove('hidden');
+        } else if (currentStep === 2) {
+            stepTag.innerText = "STEP 2: SPELLING";
+            displayArea.innerText = "????????";
+            displayArea.classList.add('word-hidden');
+            hintArea.innerText = `뜻: ${wordData.mean}`;
+            document.getElementById('mode-spell').classList.remove('hidden');
+            const input = document.getElementById('spell-input');
+            input.value = '';
+            setTimeout(() => input.focus(), 50);
+        } else if (currentStep === 3) {
+            stepTag.innerText = "STEP 3: MEANING";
+            displayArea.innerText = wordData.word;
+            displayArea.classList.remove('word-hidden');
+            hintArea.innerText = "정확한 뜻을 고르세요";
+            document.getElementById('mode-mean').classList.remove('hidden');
+            renderMeanOptions(wordData);
+        }
+    }
+
+    function renderMeanOptions(correctData) {
+        const container = document.getElementById('mean-options');
+        container.innerHTML = '';
+        
+        let decoys = [];
+        while(decoys.length < 2) {
+            let randomMean = allMeanings[Math.floor(Math.random() * allMeanings.length)];
+            if(randomMean !== correctData.mean && !decoys.includes(randomMean)) {
+                decoys.push(randomMean);
+            }
+        }
+
+        const options = [correctData.mean, ...decoys].sort(() => Math.random() - 0.5);
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if(opt === correctData.mean) nextStep();
+                else showFeedback("WRONG ANSWER!!", false);
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function checkPos(p) {
+        if(p === days[currentDayIdx][currentWordIdx].pos) nextStep();
+        else showFeedback("POS MISMATCH!!", false);
+    }
+
+    function checkSpell() {
+        const val = document.getElementById('spell-input').value.toLowerCase().trim();
+        if(val === days[currentDayIdx][currentWordIdx].word.toLowerCase()) nextStep();
+        else showFeedback("TYPO DETECTED!!", false);
+    }
+
+    function nextStep() {
+        showFeedback("ACCESS GRANTED!", true);
+        setTimeout(() => {
+            currentStep++;
+            if(currentStep > 3) { currentStep = 1; currentWordIdx++; }
+            if(currentWordIdx < 10) loadQuiz();
+            else finishDay();
+        }, 600);
+    }
+
+    function showFeedback(msg, isCorrect) {
+        const f = document.getElementById('feedback');
+        f.innerText = msg;
+        f.style.color = isCorrect ? "#00ff00" : "#ff0000";
+    }
+
+    function finishDay() {
+        stats[currentDayIdx]++; 
+        alert(`Day ${currentDayIdx + 1} COMPLETE!`);
+        goHome();
+    }
+
+    function goHome() {
+        document.getElementById('main-dashboard').classList.remove('hidden');
+        document.getElementById('quiz-screen').classList.add('hidden');
+        renderDashboard();
+    }
+
+    document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && currentStep === 2) checkSpell();
+    });
+
+    renderDashboard();
+</script>
+</body>
+</html>
